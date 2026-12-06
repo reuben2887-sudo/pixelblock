@@ -17,7 +17,7 @@
 | Fedora / openSUSE（rpm） | `pixelblock-1.3.2-1.x86_64.rpm` | 构建通过，未实测 |
 | Windows（XP–11） | `Pixelblock.exe` | Wine 下验证，未在真实 XP 机器实测 |
 | Android（APK） | `pixelblock-1.3.2.apk` | 模拟器验证，未在真机实测 |
-| iPhone / iPad（IPA） | `pixelblock-1.3.2-ios.ipa` | **已实测**（iPhone 15 Pro / iOS 27，无问题），需要自签 |
+| iPhone / iPad（iPA） | `pixelblock-1.3.2-ios.ipa` | **已实测**（iPhone 15 Pro / iOS 27，无问题），需要自签 |
 
 ## 安装
 
@@ -43,9 +43,11 @@ sudo dnf install ./pixelblock-1.3.2-1.x86_64.rpm
 
 ### iOS
 
-IPA **未签名**，需要自签工具：AltStore、Sideloadly、或你自己的开发者证书。
+iPA **未签名**，需要自签工具：AltStore、Sideloadly、或你自己的开发者证书。
 Bundle ID 为 `com.reuben.pixelblock`，可与自用版（`com.reuben.pixelboy`）共存。
 使用免费 Apple ID 自签有效期 7 天，到期重签即可。
+
+如果只是偶尔安装，AltStore / Sideloadly 就够用；需要长期、频繁自签时，可以考虑 **全能签**。它采用付费授权，实际使用中比爱思更省心。授权价格、有效期和功能以官方说明为准，请通过官方渠道了解后再决定是否购买。不同工具在 iOS 各版本上的兼容性与稳定性可能不同，本项目与这些工具均无关联。
 
 ## 玩法
 
@@ -97,7 +99,7 @@ AI 负责实现，Reuben 负责设计、审美与最终是否可用。
 desktop/   Linux（X11），make；打包见 packaging/build-deb.sh 与 build-rpm.sh
 windows/   MinGW i686 交叉编译，make，产物 Pixelblock.exe
 android/   原生 Activity，build.sh 直接出 APK（需要 NDK + build-tools + android.jar）
-ios/       Makefile 交叉编译出未签名 IPA（需要 iOS SDK、clang、lld）
+ios/       Makefile 交叉编译出未签名 iPA（需要 iOS SDK、clang、lld）
 ```
 
 ## 许可
