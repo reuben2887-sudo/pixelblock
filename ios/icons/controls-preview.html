@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>Pixelboy 手柄预览</title>
+<style>
+  html,body { margin:0; background:#0d1020; color:#bec6df; font-family:-apple-system,"PingFang SC",sans-serif; }
+  .wrap { min-height:100vh; display:flex; flex-direction:column; gap:18px; align-items:center; justify-content:center; }
+  h1 { font-size:18px; letter-spacing:2px; color:#f1d34a; margin:0; font-weight:600; }
+  .stage { width:828px; height:626px; position:relative; overflow:hidden; border-radius:18px;
+           box-shadow:0 20px 50px rgba(0,0,0,.55); }
+  .panel { width:414px; height:313px; background:#f1d34a; position:absolute; transform:scale(2); transform-origin:top left; }
+  .sep { position:absolute; left:0; top:0; width:414px; height:3px; background:#d4a900; }
+  .key { position:absolute; box-sizing:border-box; border:0; display:flex;
+         align-items:center; justify-content:center; color:#b8860b; font-family:Menlo,monospace;
+         font-weight:800; background:#f4f4f4; }
+  .arrow { font-size:18px; }
+  .round { color:#f4f4f4; background:#e34b59; border:2px solid #11162a; border-radius:50%; font-size:26px; }
+  .round.b { font-size:22px; }
+  .pill { background:#5c668e; color:#f4f4f4; font-size:10px; border:2px solid #11162a; border-radius:13px; }
+  .util { background:#f4f4f4; color:#b8860b; font-size:18px; border-radius:3px; }
+  .cap { font-size:12px; color:#6f7aa3; }
+  .icon { width:132px; height:132px; border-radius:22.37%; overflow:hidden; box-shadow:0 12px 26px rgba(0,0,0,.45); }
+  .icon img { width:100%; height:100%; display:block; image-rendering:pixelated; }
+</style>
+<div class="wrap">
+  <h1>PIXELBOY / 手柄与图标</h1>
+  <div class="icon"><img src="Icon-60@3x.png?v=5"></div>
+  <div class="stage">
+    <div class="panel">
+      <div class="sep"></div>
+      <div class="key util" style="left:14px;top:10px;width:40px;height:28px;">R</div>
+      <div class="key util" style="left:62px;top:10px;width:40px;height:28px;">Z</div>
+
+      <div class="key arrow" style="left:60px;top:89px;width:46px;height:46px;">▲</div>
+      <div class="key arrow" style="left:14px;top:135px;width:46px;height:46px;">◀</div>
+      <div class="key" style="left:60px;top:135px;width:46px;height:46px;"></div>
+      <div class="key arrow" style="left:106px;top:135px;width:46px;height:46px;">▶</div>
+      <div class="key arrow" style="left:60px;top:181px;width:46px;height:46px;">▼</div>
+
+      <div class="key round" style="left:332px;top:94px;width:64px;height:64px;">A</div>
+      <div class="key round b" style="left:266px;top:140px;width:56px;height:56px;">B</div>
+
+      <div class="key pill" style="left:142px;top:275px;width:60px;height:26px;">MENU</div>
+      <div class="key pill" style="left:212px;top:275px;width:60px;height:26px;">SOUND</div>
+    </div>
+  </div>
+  <div class="cap">按 iPhone 8 Plus 逻辑尺寸 414 × 313 绘制，2 倍放大；真机上还有触感反馈。</div>
+</div>
+</html>

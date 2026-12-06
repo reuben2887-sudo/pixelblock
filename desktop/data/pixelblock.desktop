@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=像素方块厅
+Name[zh_CN]=像素方块厅
+Name[en_US]=Pixelblock
+Comment=Six 8-bit pixel mini games
+Comment[zh_CN]=六款 8bit 像素小游戏合集
+Exec=pixelblock
+Icon=pixelblock
+Terminal=false
+Categories=Game;ArcadeGame;
+Keywords=Pixel;8bit;Game;Collection;像素;方块;
+StartupNotify=true
+StartupWMClass=Pixelblock

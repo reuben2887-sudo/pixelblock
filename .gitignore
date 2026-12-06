@@ -1,0 +1,15 @@
+build/
+build*/
+dist/
+*.o
+*.apk
+*.ipa
+*.deb
+*.rpm
+keys/
+tools/
+x11-debs/
+__pycache__/
+ios/toolchain/
+ios/icons-alt/
+android/res/mipmap-*/

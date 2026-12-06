@@ -1,0 +1,76 @@
+#pragma once
+
+namespace aircraft {
+inline constexpr int kWidth = 32;
+inline constexpr int kHeight = 32;
+inline constexpr const char *kJ16[] = {
+    "................................",
+    "...............DD...............",
+    "...............DD...............",
+    "...............BB...............",
+    "...............BB...............",
+    "..............DCCD..............",
+    "..............CCCC..............",
+    "..............CCCC..............",
+    "..............CCCC..............",
+    ".............DCCCCD.............",
+    ".............DBCCBD.............",
+    ".............DBBBBD.............",
+    "............WBBBBBBW............",
+    "..........WWWDBBBBDWWW..........",
+    "........WWWWBDBBBBDBWWWW........",
+    "......WWWWWWBBBBBBBBWWWWWW......",
+    "....WWWWWWWWBBBBBBBBWWWWWWWW....",
+    "..WWWWWWWDWWDBBBBBBDWWDWWWWWWW..",
+    "WWWWWWWWW..DDDBBBBDDD..WWWWWWWWW",
+    ".WWWWWW....DWDBBBBDWD....WWWWWW.",
+    ".WWW.......DWWBBBBWWD.......WWW.",
+    "...........DWWDBBDWWD...........",
+    "..........DDWDWBBWDWDD..........",
+    "......DDDWDDDDWBBWDDDDWDDD......",
+    ".....DDWWWDDDDWBBWDDDDWWWDD.....",
+    "....DDDDDD..DDWBBWDD..DDDDDD....",
+    ".............DXBBXD.............",
+    ".............DXBBXD.............",
+    ".............DXBBXD.............",
+    "..............DBBD..............",
+    "...............DD...............",
+    "................................"
+};
+inline constexpr int kF14Width = 32;
+inline constexpr int kF14Height = 32;
+inline constexpr const char *kF14[] = {
+    "................................",
+    "...............DD...............",
+    "...............BB...............",
+    "..............DBBD..............",
+    "..............BBBB..............",
+    ".............DBCCBD.............",
+    ".............DCCCCD.............",
+    ".............DCCCCD.............",
+    "............DBCCCCBD............",
+    "............DBBCCBBD............",
+    "..........DDBBBBBBBBDD..........",
+    ".......DDDDBBBBBBBBBBDDDD.......",
+    ".....DDDDBBBBBBBBBBBBBBDDDD.....",
+    "...DWWWWBBBBBBBBBBBBBBBBWWWWD...",
+    "..DWWWWWWWWBBBBBBBBBBWWWWWWWWD..",
+    ".WWWWWWWWDDDDBBBBBBDDDDWWWWWWWW.",
+    "DWWWWWDDDD.DDDBBBBDDD.DDDDWWWWWD",
+    ".DBDDDDD....WBBBBBBD....DDDDDBD.",
+    ".D..........WDBBBBWD..........D.",
+    "............WWDDDDWW............",
+    "...........DWWDBBDWWD...........",
+    "...........DWWWDDWWWD...........",
+    "..........DDWWWBBWWWDD..........",
+    "......DDDWWDWDWBBWWWDWWDDD......",
+    ".....DDWWWWDDDWBBWDDDWWWWDD.....",
+    "....DDDDDD...DWBBWD...DDDDDD....",
+    ".............WWBBWW.............",
+    ".............XXBBXX.............",
+    ".............XXDDXX.............",
+    "..............DDDD..............",
+    "................................",
+    "................................"
+};
+}

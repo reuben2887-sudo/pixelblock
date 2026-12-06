@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<title>Pixelboy 图标预览</title>
+<style>
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center;
+         justify-content:center; gap:28px; background:#0d1020; color:#bec6df;
+         font-family:-apple-system,"PingFang SC",sans-serif; }
+  h1 { font-size:20px; font-weight:600; letter-spacing:2px; color:#f1d34a; margin:0; }
+  .big { width:320px; height:320px; border-radius:22.37%; overflow:hidden;
+         box-shadow:0 18px 50px rgba(0,0,0,.55); }
+  .big img { width:100%; height:100%; display:block; image-rendering:pixelated; }
+  .row { display:flex; align-items:flex-end; gap:34px; }
+  .item { display:flex; flex-direction:column; align-items:center; gap:10px; font-size:12px; }
+  .rounded { overflow:hidden; box-shadow:0 8px 20px rgba(0,0,0,.45); }
+  .rounded img { display:block; width:100%; height:100%; image-rendering:pixelated; }
+  .s180 { width:180px; height:180px; border-radius:22.37%; }
+  .s120 { width:120px; height:120px; border-radius:22.37%; }
+  .s60  { width:60px;  height:60px;  border-radius:22.37%; }
+  .note { font-size:12px; color:#6f7aa3; }
+</style>
+<h1>PIXELBOY / 像素游戏厅</h1>
+<div class="row">
+  <div class="item"><div class="big"><img src="AppIcon1024.png?v=3"></div><span>1024 · iOS 圆角</span></div>
+</div>
+<div class="row">
+  <div class="item"><div class="rounded s180"><img src="Icon-60@3x.png?v=3"></div><span>180</span></div>
+  <div class="item"><div class="rounded s120"><img src="Icon-60@2x.png?v=3"></div><span>120</span></div>
+  <div class="item"><div class="rounded s60"><img src="Icon-60.png?v=3"></div><span>60</span></div>
+</div>
+<div class="note">实际主屏图标会按 iOS 的圆角遮罩裁切，黄色底已经铺满整个方形。</div>
+</html>

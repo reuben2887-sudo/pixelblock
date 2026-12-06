@@ -1,0 +1,12 @@
+Package: pixelblock
+Version: 1.3.2
+Section: games
+Priority: optional
+Architecture: amd64
+Depends: libc6, libgcc-s1, libstdc++6, libx11-6, alsa-utils
+Installed-Size: 900
+Maintainer: Reuben <reuben@localhost>
+Description: Pixelblock - six 8-bit mini games in one window
+ A collection of six small pixel games: falling blocks, brick breaker,
+ snake, racing, crate pushing and air fight. All six run inside a single
+ window with one launcher, keyboard controls and 8-bit sound.
