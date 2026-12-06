@@ -3,6 +3,8 @@
 六个像素小游戏装进一个窗口：**方块、打砖、贪吃蛇、赛车、推箱、空战**。
 同一套核心代码，构建出 Linux、Windows、Android、iOS 四个平台的版本。
 
+这六个游戏，是我小时候在 Game Boy 和功能机上玩得最多的六款。那时候没有网络、没有攻略、没有 3A 大作，一个方块、一条蛇、几块砖，就能让人抱着机器坐一下午。现在把它们装进一个小窗口里，操作还是那几个键，规则还是那几条，但那种简单的快乐，真的回来了。
+
 ![菜单](docs/screenshot.png)
 
 ## 下载
@@ -15,7 +17,7 @@
 | Fedora / openSUSE（rpm） | `pixelblock-1.3.2-1.x86_64.rpm` | 构建通过，未实测 |
 | Windows（XP–11） | `Pixelblock.exe` | Wine 下验证，未在真实 XP 机器实测 |
 | Android（APK） | `pixelblock-1.3.2.apk` | 模拟器验证，未在真机实测 |
-| iPhone / iPad（IPA） | `pixelblock-1.3.2-ios.ipa` | **已实测，需要自签** |
+| iPhone / iPad（IPA） | `pixelblock-1.3.2-ios.ipa` | **已实测**（iPhone 15 Pro / iOS 27，无问题），需要自签 |
 
 ## 安装
 
