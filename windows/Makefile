@@ -5,7 +5,7 @@ WINDRES := $(TOOLCHAIN)/usr/bin/i686-w64-mingw32-windres
 BUILD_DIR := build
 TARGET := $(BUILD_DIR)/Pixelblock.exe
 SOURCES := src/main.cpp
-HEADERS := src/app.hpp src/audio.hpp src/core.hpp src/icons.hpp src/aircraft.hpp \
+HEADERS := src/app.hpp src/audio.hpp src/core.hpp src/localization.hpp src/katakana_font.hpp src/icons.hpp src/aircraft.hpp \
 	src/menu.hpp src/renderer.hpp src/games/tetris.hpp src/games/snake.hpp \
 	src/games/breakout.hpp src/games/sokoban.hpp src/games/racing.hpp src/games/airfight.hpp
 OBJECTS := $(BUILD_DIR)/xp_compat.o

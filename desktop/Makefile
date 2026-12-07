@@ -7,7 +7,7 @@ DESTDIR ?=
 BUILD_DIR := build
 TARGET := $(BUILD_DIR)/pixelblock
 
-HEADERS := src/core.hpp src/renderer.hpp src/audio.hpp src/session.hpp \
+HEADERS := src/core.hpp src/localization.hpp src/katakana_font.hpp src/renderer.hpp src/audio.hpp src/session.hpp \
 	src/menu.hpp src/icons.hpp src/aircraft.hpp src/icon.hpp \
 	src/games/tetris.hpp src/games/breakout.hpp src/games/snake.hpp \
 	src/games/racing.hpp src/games/sokoban.hpp src/games/airfight.hpp

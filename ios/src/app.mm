@@ -31,6 +31,7 @@
     [super viewDidLoad];
     self.view.backgroundColor = [UIColor blackColor];
     pendingPress_.fill(false);
+    ui::setJapanese([NSLocale.preferredLanguages.firstObject hasPrefix:@"ja"]);
 
     gameView_ = [[GameView alloc] initWithFrame:CGRectZero];
     gameView_.touchDelegate = self;

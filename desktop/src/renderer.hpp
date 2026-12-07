@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core.hpp"
+#include "localization.hpp"
 
 #include <algorithm>
 #include <array>
@@ -47,22 +48,32 @@ public:
     }
 
     int textWidth(const std::string &value, int scale) const {
-        return static_cast<int>(value.size()) * 6 * scale - scale;
+        const std::string translated = ui::translate(value);
+        int width = 0;
+        for (std::size_t offset = 0; offset < translated.size();) {
+            const std::uint32_t cp = ui::nextCodepoint(translated, offset);
+            width += (cp < 128 ? 6 : 8) * scale;
+        }
+        return width - scale;
     }
 
     void text(const std::string &value, int x, int y, int scale, Pixel color) {
+        const std::string translated = ui::translate(value);
         int cursor = x;
-        for (char raw : value) {
-            const char c = (raw >= 'a' && raw <= 'z') ? static_cast<char>(raw - 'a' + 'A') : raw;
-            const Glyph glyph = glyphFor(c);
+        for (std::size_t offset = 0; offset < translated.size();) {
+            const std::uint32_t cp = ui::nextCodepoint(translated, offset);
+            const char c = cp < 128 && cp >= 'a' && cp <= 'z'
+                ? static_cast<char>(cp - 'a' + 'A') : static_cast<char>(cp);
+            const Glyph glyph = cp < 128 ? glyphFor(c) : ui::japaneseGlyph(cp);
+            const int columns = cp < 128 ? 5 : 7;
             for (int row = 0; row < 7; ++row) {
-                for (int column = 0; column < 5; ++column) {
-                    if (glyph[row] & (1 << (4 - column))) {
+                for (int column = 0; column < columns; ++column) {
+                    if (glyph[row] & (1 << (columns - 1 - column))) {
                         rect(cursor + column * scale, y + row * scale, scale, scale, color);
                     }
                 }
             }
-            cursor += 6 * scale;
+            cursor += (cp < 128 ? 6 : 8) * scale;
         }
     }
 
@@ -92,7 +103,7 @@ public:
         textCentered(subtitle, left + 8, top + 80, width - 16, 2, 0xf4f4f4);
     }
 
-    using Glyph = std::array<std::uint8_t, 7>;
+    using Glyph = ui::Glyph;
 
     static Glyph glyph(char c) { return glyphFor(c); }
 

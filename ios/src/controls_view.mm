@@ -10,9 +10,17 @@
 @property(nonatomic) int keyCode;
 @property(nonatomic, strong) UIColor *normalColor;
 @property(nonatomic, strong) UIColor *pressedColor;
+@property(nonatomic, strong) CAGradientLayer *gradientLayer;
 @end
 
 @implementation PadButton
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    self.gradientLayer.frame = self.bounds;
+    self.gradientLayer.cornerRadius = self.layer.cornerRadius;
+    self.layer.shadowPath = [UIBezierPath bezierPathWithRoundedRect:self.bounds
+                                                      cornerRadius:self.layer.cornerRadius].CGPath;
+}
 @end
 
 @protocol DPadViewDelegate <NSObject>
@@ -107,14 +115,31 @@
     if (side <= 0) return;
     const CGFloat arm = side / 3.0;
 
-    UIColor *body = [UIColor colorWithRed:244 / 255.0 green:244 / 255.0 blue:244 / 255.0 alpha:1.0];
-    UIBezierPath *vertical = [UIBezierPath bezierPathWithRoundedRect:
-        CGRectMake(arm, 0, arm, side) cornerRadius:3];
-    UIBezierPath *horizontal = [UIBezierPath bezierPathWithRoundedRect:
-        CGRectMake(0, arm, side, arm) cornerRadius:3];
-    [body setFill];
-    [vertical fill];
-    [horizontal fill];
+    UIBezierPath *cross = [UIBezierPath bezierPath];
+    [cross appendPath:[UIBezierPath bezierPathWithRoundedRect:
+        CGRectMake(arm, 0, arm, side) cornerRadius:5]];
+    [cross appendPath:[UIBezierPath bezierPathWithRoundedRect:
+        CGRectMake(0, arm, side, arm) cornerRadius:5]];
+
+    CGContextRef context = UIGraphicsGetCurrentContext();
+    CGContextSaveGState(context);
+    CGContextSetShadowWithColor(context, CGSizeMake(0, 3), 5,
+                                [UIColor colorWithWhite:0.12 alpha:0.20].CGColor);
+    [[UIColor whiteColor] setFill];
+    [cross fill];
+    CGContextRestoreGState(context);
+
+    CGContextSaveGState(context);
+    [cross addClip];
+    CGColorSpaceRef colorSpace = CGColorSpaceCreateDeviceRGB();
+    NSArray *colors = @[(id)[UIColor whiteColor].CGColor,
+                        (id)[UIColor colorWithRed:222 / 255.0 green:229 / 255.0
+                                               blue:239 / 255.0 alpha:1.0].CGColor];
+    CGGradientRef gradient = CGGradientCreateWithColors(colorSpace, (__bridge CFArrayRef)colors, nil);
+    CGContextDrawLinearGradient(context, gradient, CGPointMake(0, 0), CGPointMake(0, side), 0);
+    CGGradientRelease(gradient);
+    CGColorSpaceRelease(colorSpace);
+    CGContextRestoreGState(context);
 
     if (_activeKey) {
         CGRect active = CGRectZero;
@@ -229,10 +254,16 @@
     [button setTitle:title forState:UIControlStateNormal];
     [button setTitleColor:[self color:titleColor] forState:UIControlStateNormal];
     button.titleLabel.font = [UIFont fontWithName:@"Menlo-Bold" size:18];
-    button.backgroundColor = button.normalColor;
-    button.layer.borderColor = [self color:0x11162a].CGColor;
-    button.layer.borderWidth = 2;
-    button.layer.cornerRadius = 3;
+    button.gradientLayer = [CAGradientLayer layer];
+    [button.layer insertSublayer:button.gradientLayer atIndex:0];
+    button.layer.borderColor = [UIColor colorWithWhite:0.1 alpha:0.14].CGColor;
+    button.layer.borderWidth = 0.6;
+    button.layer.cornerRadius = 5;
+    button.layer.shadowColor = [UIColor colorWithWhite:0.12 alpha:0.24].CGColor;
+    button.layer.shadowOpacity = 1;
+    button.layer.shadowRadius = 4;
+    button.layer.shadowOffset = CGSizeMake(0, 2);
+    [self setGradientForButton:button color:button.normalColor];
     [button addTarget:self action:@selector(press:) forControlEvents:UIControlEventTouchDown];
     [button addTarget:self action:@selector(release:) forControlEvents:
         UIControlEventTouchUpInside | UIControlEventTouchUpOutside |
@@ -252,8 +283,30 @@
                            alpha:1.0];
 }
 
+- (UIColor *)color:(UIColor *)color lighten:(CGFloat)amount {
+    CGFloat r, g, b, a;
+    [color getRed:&r green:&g blue:&b alpha:&a];
+    if (amount >= 0) {
+        r += (1 - r) * amount;
+        g += (1 - g) * amount;
+        b += (1 - b) * amount;
+    } else {
+        r *= 1 + amount;
+        g *= 1 + amount;
+        b *= 1 + amount;
+    }
+    return [UIColor colorWithRed:r green:g blue:b alpha:a];
+}
+
+- (void)setGradientForButton:(PadButton *)button color:(UIColor *)color {
+    button.gradientLayer.colors = @[
+        (id)[self color:color lighten:0.24].CGColor,
+        (id)[self color:color lighten:-0.08].CGColor,
+    ];
+}
+
 - (void)press:(PadButton *)sender {
-    sender.backgroundColor = sender.pressedColor;
+    [self setGradientForButton:sender color:sender.pressedColor];
     if (sender == _confirm || sender == _pause) {
         [_mediumFeedback impactOccurred];
         [_mediumFeedback prepare];
@@ -265,7 +318,7 @@
 }
 
 - (void)release:(PadButton *)sender {
-    sender.backgroundColor = sender.normalColor;
+    [self setGradientForButton:sender color:sender.normalColor];
     [self.delegate controlsKeyUp:sender.keyCode];
 }
 

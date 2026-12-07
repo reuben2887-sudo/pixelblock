@@ -90,6 +90,83 @@ struct Canvas {
         }
     }
 
+    static std::uint32_t mix(std::uint32_t first, std::uint32_t second, float amount) {
+        std::uint32_t result = 0;
+        for (int shift : {0, 8, 16}) {
+            const int a = (first >> shift) & 0xff;
+            const int b = (second >> shift) & 0xff;
+            const int value = static_cast<int>(a + (b - a) * amount);
+            result |= static_cast<std::uint32_t>(value) << shift;
+        }
+        return result;
+    }
+
+    static bool insideRounded(const Rect &area, int radius, int x, int y) {
+        if (x < area.x || y < area.y || x >= area.x + area.width ||
+            y >= area.y + area.height) return false;
+        const int cx = std::max(area.x + radius,
+                                std::min(x, area.x + area.width - radius - 1));
+        const int cy = std::max(area.y + radius,
+                                std::min(y, area.y + area.height - radius - 1));
+        const int dx = x - cx;
+        const int dy = y - cy;
+        return dx * dx + dy * dy <= radius * radius;
+    }
+
+    void roundedRect(const Rect &area, int radius, std::uint32_t rgb) {
+        for (int y = std::max(0, area.y); y < std::min(height, area.y + area.height); ++y) {
+            for (int x = std::max(0, area.x); x < std::min(width, area.x + area.width); ++x) {
+                if (insideRounded(area, radius, x, y)) {
+                    pixels[static_cast<std::size_t>(y) * stride + x] = toRgba(rgb);
+                }
+            }
+        }
+    }
+
+    void gradientRoundedRect(const Rect &area, int radius,
+                             std::uint32_t topColor, std::uint32_t bottomColor) {
+        for (int y = std::max(0, area.y); y < std::min(height, area.y + area.height); ++y) {
+            const float t = static_cast<float>(y - area.y) / std::max(1, area.height - 1);
+            const std::uint32_t color = mix(topColor, bottomColor, t);
+            for (int x = std::max(0, area.x); x < std::min(width, area.x + area.width); ++x) {
+                if (insideRounded(area, radius, x, y)) {
+                    pixels[static_cast<std::size_t>(y) * stride + x] = toRgba(color);
+                }
+            }
+        }
+    }
+
+    void gradientCross(const Rect &area, int arm, int radius,
+                       std::uint32_t topColor, std::uint32_t bottomColor) {
+        const Rect vertical{area.x + arm, area.y, arm, area.height};
+        const Rect horizontal{area.x, area.y + arm, area.width, arm};
+        for (int y = std::max(0, area.y); y < std::min(height, area.y + area.height); ++y) {
+            const float t = static_cast<float>(y - area.y) / std::max(1, area.height - 1);
+            const std::uint32_t color = mix(topColor, bottomColor, t);
+            for (int x = std::max(0, area.x); x < std::min(width, area.x + area.width); ++x) {
+                if (insideRounded(vertical, radius, x, y) ||
+                    insideRounded(horizontal, radius, x, y)) {
+                    pixels[static_cast<std::size_t>(y) * stride + x] = toRgba(color);
+                }
+            }
+        }
+    }
+
+    void gradientCircle(int cx, int cy, int radius,
+                        std::uint32_t topColor, std::uint32_t bottomColor) {
+        const int r2 = radius * radius;
+        for (int y = std::max(0, cy - radius); y < std::min(height, cy + radius + 1); ++y) {
+            const float t = static_cast<float>(y - (cy - radius)) / std::max(1, radius * 2);
+            const std::uint32_t color = mix(topColor, bottomColor, t);
+            const int dy = y - cy;
+            std::uint32_t *row = pixels + static_cast<std::size_t>(y) * stride;
+            for (int x = std::max(0, cx - radius); x < std::min(width, cx + radius + 1); ++x) {
+                const int dx = x - cx;
+                if (dx * dx + dy * dy <= r2) row[x] = toRgba(color);
+            }
+        }
+    }
+
     void triangle(int x0, int y0, int x1, int y1, int x2, int y2, std::uint32_t rgb) {
         const std::uint32_t color = toRgba(rgb);
         const int top = std::max(0, std::min(y0, std::min(y1, y2)));
@@ -301,6 +378,9 @@ private:
         window_ = state_->window;
         ANativeWindow_acquire(window_);
         ANativeWindow_setBuffersGeometry(window_, 0, 0, WINDOW_FORMAT_RGBA_8888);
+        char language[8] = {};
+        if (state_->config) AConfiguration_getLanguage(state_->config, language);
+        ui::setJapanese(std::strncmp(language, "ja", 2) == 0);
         if (!session_) session_ = std::make_unique<Session>(audio_);
     }
 
@@ -439,15 +519,17 @@ private:
         const int side = ui.dpad.width;
         const int arm = side / 3;
 
-        canvas.fill(Rect{ui.dpad.x + arm, ui.dpad.y, arm, side}, kWhite);
-        canvas.fill(Rect{ui.dpad.x, ui.dpad.y + arm, side, arm}, kWhite);
+        const int corner = std::max(2, side / 28);
+        canvas.roundedRect(Rect{ui.dpad.x + arm, ui.dpad.y + 2, arm, side}, corner, 0xc4a43d);
+        canvas.roundedRect(Rect{ui.dpad.x, ui.dpad.y + arm + 2, side, arm}, corner, 0xc4a43d);
+        canvas.gradientCross(ui.dpad, arm, corner, 0xffffff, 0xdee5ef);
 
         Rect active;
         if (visual_[VK_UP]) active = Rect{ui.dpad.x + arm, ui.dpad.y, arm, arm};
         else if (visual_[VK_DOWN]) active = Rect{ui.dpad.x + arm, ui.dpad.y + arm * 2, arm, arm};
         else if (visual_[VK_LEFT]) active = Rect{ui.dpad.x, ui.dpad.y + arm, arm, arm};
         else if (visual_[VK_RIGHT]) active = Rect{ui.dpad.x + arm * 2, ui.dpad.y + arm, arm, arm};
-        if (active.width > 0) canvas.fill(active, kWhitePressed);
+        if (active.width > 0) canvas.roundedRect(active, corner, kWhitePressed);
 
         const int centerX = ui.dpad.x + side / 2;
         const int centerY = ui.dpad.y + side / 2;
@@ -474,8 +556,12 @@ private:
         const int radius = area.width / 2;
         const int cx = area.x + radius;
         const int cy = area.y + radius;
-        canvas.circle(cx, cy, radius, kInk);
-        canvas.circle(cx, cy, radius - 3, visual_[key] ? pressedColor : color);
+        const std::uint32_t base = visual_[key] ? pressedColor : color;
+        canvas.circle(cx, cy + 2, radius, 0xc4a43d);
+        canvas.circle(cx, cy, radius, Canvas::mix(base, 0x000000, 0.14f));
+        canvas.gradientCircle(cx, cy, std::max(1, radius - 1),
+                              Canvas::mix(base, 0xffffff, 0.22f),
+                              Canvas::mix(base, 0x000000, 0.08f));
         canvas.text(label, cx, cy, std::max(2, radius / 6), kWhite);
     }
 
@@ -483,15 +569,14 @@ private:
                   std::uint32_t color, std::uint32_t pressedColor,
                   std::uint32_t textColor) {
         const int radius = area.height / 2;
-        const std::uint32_t fill = visual_[key] ? pressedColor : color;
-        canvas.fill(Rect{area.x + radius, area.y, area.width - radius * 2, area.height},
-                    fill);
-        canvas.fill(Rect{area.x, area.y + 1, area.width, area.height - 2}, fill);
-        canvas.circle(area.x + radius, area.y + radius, radius, fill);
-        canvas.circle(area.x + area.width - radius - 1, area.y + radius, radius, fill);
-        canvas.circle(area.x + radius, area.y + area.height - radius - 1, radius, fill);
-        canvas.circle(area.x + area.width - radius - 1,
-                      area.y + area.height - radius - 1, radius, fill);
+        const std::uint32_t base = visual_[key] ? pressedColor : color;
+        canvas.roundedRect(Rect{area.x, area.y + 2, area.width, area.height}, radius, 0xc4a43d);
+        canvas.roundedRect(area, radius, Canvas::mix(base, 0x000000, 0.12f));
+        canvas.gradientRoundedRect(Rect{area.x + 1, area.y + 1,
+                                        area.width - 2, area.height - 2},
+                                   std::max(1, radius - 1),
+                                   Canvas::mix(base, 0xffffff, 0.22f),
+                                   Canvas::mix(base, 0x000000, 0.08f));
         canvas.text(label, area.x + area.width / 2, area.y + area.height / 2,
                     std::max(2, radius / 8), textColor);
     }

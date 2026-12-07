@@ -241,9 +241,9 @@ private:
                 for (int column = 0; column < aircraft::kF14Width; ++column) {
                     const char pixel = aircraft::kF14[sourceRow][column];
                     if (pixel == '.') continue;
-                    Pixel color = 0xbec6df;
-                    if (pixel == 'D') color = 0x5c668e;
-                    if (pixel == 'W') color = 0x8994bd;
+                    Pixel color = 0xc8c8c7;
+                    if (pixel == 'D') color = 0x8f8c88;
+                    if (pixel == 'W') color = 0xd4d4d4;
                     if (pixel == 'C') color = body;
                     if (pixel == 'X') color = 0x080a14;
                     const int px = x + column * 2;
@@ -257,9 +257,10 @@ private:
                 for (int column = 0; column < aircraft::kWidth; ++column) {
                     const char pixel = aircraft::kJ16[row][column];
                     if (pixel == '.') continue;
-                    Pixel color = 0xbec6df;
-                    if (pixel == 'D') color = 0x5c668e;
-                    if (pixel == 'C') color = 0xf1d34a;
+                    Pixel color = 0xb83240;
+                    if (pixel == 'D') color = 0x5b2230;
+                    if (pixel == 'W') color = 0xc83e4a;
+                    if (pixel == 'C') color = 0xd6ad46;
                     const int px = x + column * 2;
                     const int py = y + row * 2;
                     if (px < 32 || px + 2 > 512 || py < 90 || py + 2 > 650) continue;
@@ -299,7 +300,7 @@ private:
     }
 
     void spawnEnemies() {
-        static constexpr Pixel colors[] = {0xe34b59, 0xf39c35, 0x57c95b, 0x4269e1, 0xaa66d8};
+        static constexpr Pixel colors[] = {0xce5861, 0xdb9c4c, 0x68b570, 0x597bc7, 0xa272c1};
         std::array<int, 6> columns{0, 1, 2, 3, 4, 5};
         std::shuffle(columns.begin(), columns.end(), rng_);
         const int maxCount = level() < 3 ? 1 : (level() < 5 ? 2 : 3);
