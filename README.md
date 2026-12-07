@@ -4,6 +4,11 @@
 推箱子内置 Game Boy 经典 **108 关**，打砖块 **12 关**，通关后有明确的全部通关提示。
 同一套核心代码，构建出 Linux、Windows、Android、iOS 四个平台的版本。
 
+## 2.0.1 修正
+
+- 修复 Linux 应用菜单可能找不到程序图标的问题，DEB 与 RPM 统一使用明确的图标安装路径；Windows 继续使用 EXE 内嵌图标。
+- 六个平台的空战菜单卡片统一更新为我方新版金属红机身与金色座舱盖。
+
 ## 2.0 更新内容
 
 - **推箱子**：内置 Game Boy 经典 108 关，逐关显示进度，最终有关卡全部完成提示。
@@ -25,24 +30,24 @@
 
 | 平台 | 文件 | 验证状态 |
 |---|---|---|
-| Linux Mint（deb） | `pixelblock_2.0.0_amd64.deb` | **已实测** |
-| Fedora / openSUSE（rpm） | `pixelblock-2.0.0-1.x86_64.rpm` | 构建通过，未实测 |
+| Linux Mint（deb） | `pixelblock_2.0.1_amd64.deb` | **已实测** |
+| Fedora / openSUSE（rpm） | `pixelblock-2.0.1-1.x86_64.rpm` | 构建通过，未实测 |
 | Windows（XP–11） | `Pixelblock.exe` | Wine 下验证，未在真实 XP 机器实测 |
-| Android（APK） | `pixelblock-2.0.0.apk` | 模拟器验证，未在真机实测 |
-| iPhone / iPad（iPA） | `pixelblock-2.0.0-ios.ipa` | 2.0 完成构建与包内检查；旧版已在 iPhone 15 Pro / iOS 27 实测，需要自签 |
+| Android（APK） | `pixelblock-2.0.1.apk` | 模拟器验证，未在真机实测 |
+| iPhone / iPad（iPA） | `pixelblock-2.0.1-ios.ipa` | 2.0 完成构建与包内检查；旧版已在 iPhone 15 Pro / iOS 27 实测，需要自签 |
 
 ## 安装
 
 ### Linux Mint / Debian / Ubuntu
 
 ```bash
-sudo apt install ./pixelblock_2.0.0_amd64.deb
+sudo apt install ./pixelblock_2.0.1_amd64.deb
 ```
 
 ### Fedora / openSUSE
 
 ```bash
-sudo dnf install ./pixelblock-2.0.0-1.x86_64.rpm
+sudo dnf install ./pixelblock-2.0.1-1.x86_64.rpm
 ```
 
 ### Windows
@@ -51,7 +56,7 @@ sudo dnf install ./pixelblock-2.0.0-1.x86_64.rpm
 
 ### Android
 
-允许安装未知来源应用后直接安装，或 `adb install pixelblock-2.0.0.apk`。最低 Android 6.0，包含 arm64、armeabi-v7a、x86_64 三种库。
+允许安装未知来源应用后直接安装，或 `adb install pixelblock-2.0.1.apk`。最低 Android 6.0，包含 arm64、armeabi-v7a、x86_64 三种库。
 
 ### iOS
 
