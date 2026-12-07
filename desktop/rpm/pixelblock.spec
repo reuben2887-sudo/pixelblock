@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           pixelblock
-Version:        1.3.2
+Version:        2.0.0
 Release:        1
 Summary:        Six 8-bit mini games in one window
 License:        MIT
@@ -50,5 +50,10 @@ fi
 %{_datadir}/icons/hicolor/*/apps/pixelblock.png
 
 %changelog
+* Mon Dec 07 2026 Reuben <reuben@localhost> - 2.0.0-1
+- Added Japanese pixel UI, Big Sur artwork and final aircraft palette
+- Added all 108 Boxxle Sokoban levels and 12 Breakout stages
+* Mon Dec 07 2026 Reuben <reuben@localhost> - 1.3.3-1
+- Added all 108 Boxxle Sokoban levels and 12 Breakout stages with clear-completion screens
 * Sun Dec 06 2026 Reuben <reuben@localhost> - 1.3.2-1
 - Neutral branding, single-window collection, iOS and Android ports

@@ -4,6 +4,7 @@
 #include "brand.hpp"
 #include "core.hpp"
 #include "renderer.hpp"
+#include "sokoban_levels.hpp"
 
 #include <algorithm>
 #include <string>
@@ -50,7 +51,7 @@ public:
         renderer.rect(boardX - 2, boardY - 2, boardW + 4, boardH + 4, 0x090b16);
         renderer.rect(boardX, boardY, boardW, boardH, 0x11162a);
 
-        const int cell = 48;
+        const int cell = std::max(12, std::min(48, std::min(boardW / width_, boardH / height_)));
         const int offsetX = boardX + (boardW - width_ * cell) / 2;
         const int offsetY = boardY + (boardH - height_ * cell) / 2;
         for (int y = 0; y < height_; ++y) {
@@ -78,11 +79,11 @@ public:
                 renderer.rect(px + 14, py + 14, 12, 12, goal ? 0x2b7535 : 0x9c6127);
             }
         }
-        drawPlayer(renderer, offsetX + player_.x * cell, offsetY + player_.y * cell);
+        drawPlayer(renderer, offsetX + player_.x * cell, offsetY + player_.y * cell, cell);
 
         constexpr int side = 552;
         renderer.text("LEVEL", side, 112, 2, 0x8994bd);
-        renderer.text(std::to_string(level_ + 1), side, 140, 3, 0xf4f4f4);
+        renderer.text(std::to_string(level_ + 1) + "/" + std::to_string(levels().size()), side, 140, 3, 0xf4f4f4);
         renderer.text("MOVES", side, 204, 2, 0x8994bd);
         renderer.text(std::to_string(moves_), side, 232, 3, 0xf4f4f4);
         renderer.text("PUSHES", side, 296, 2, 0x8994bd);
@@ -94,7 +95,7 @@ public:
         renderer.text("ENTER NEXT", side, 528, 2, 0xbec6df);
 
         if (completed_) {
-            renderer.overlay(lastLevel() ? "YOU WIN" : "LEVEL CLEAR",
+            renderer.overlay(lastLevel() ? "ALL 108 CLEAR" : "LEVEL CLEAR",
                              lastLevel() ? "PRESS R TO RESTART" : "PRESS ENTER", 0x57c95b,
                              kPlayfield);
         }
@@ -121,16 +122,7 @@ private:
 
     using Levels = std::vector<std::vector<std::string>>;
 
-    static const Levels &levels() {
-        static const Levels data = {
-            {"########", "#      #", "#  $ #@#", "# #    #", "#    . #", "#      #", "########"},
-            {"######", "#    #", "# #@ #", "# $* #", "# .* #", "#    #", "######"},
-            {"########", "#      #", "# .**$@#", "#      #", "#####  #", "    ####"},
-            {" #######", " #     #", " # .$. #", "## $@$ #", "#  .$. #", "#      #", "########"},
-            {"  ####", "###  ####", "#     $ #", "# #  #$ #", "# . .#@ #", "#########"}
-        };
-        return data;
-    }
+    static const Levels &levels() { return kSokobanLevels; }
 
     static void drawBackdrop(Renderer &renderer) {
         for (int i = 0; i < 26; ++i) {
@@ -138,17 +130,21 @@ private:
         }
     }
 
-    static void drawPlayer(Renderer &renderer, int x, int y) {
-        renderer.rect(x + 14, y + 6, 20, 16, 0x080a14);
-        renderer.rect(x + 17, y + 9, 14, 10, 0xf4e99b);
-        renderer.rect(x + 20, y + 13, 3, 3, 0x080a14);
-        renderer.rect(x + 28, y + 13, 3, 3, 0x080a14);
-        renderer.rect(x + 10, y + 22, 28, 17, 0x080a14);
-        renderer.rect(x + 14, y + 22, 20, 14, 0x22c7d6);
-        renderer.rect(x + 10, y + 26, 5, 8, 0x22c7d6);
-        renderer.rect(x + 33, y + 26, 5, 8, 0x22c7d6);
-        renderer.rect(x + 14, y + 39, 8, 6, 0x080a14);
-        renderer.rect(x + 26, y + 39, 8, 6, 0x080a14);
+    static void drawPlayer(Renderer &renderer, int x, int y, int cell) {
+        const auto part = [&](int px, int py, int w, int h, Pixel color) {
+            renderer.rect(x + px * cell / 48, y + py * cell / 48,
+                          std::max(1, w * cell / 48), std::max(1, h * cell / 48), color);
+        };
+        part(14, 6, 20, 16, 0x080a14);
+        part(17, 9, 14, 10, 0xf4e99b);
+        part(20, 13, 3, 3, 0x080a14);
+        part(28, 13, 3, 3, 0x080a14);
+        part(10, 22, 28, 17, 0x080a14);
+        part(14, 22, 20, 14, 0x22c7d6);
+        part(10, 26, 5, 8, 0x22c7d6);
+        part(33, 26, 5, 8, 0x22c7d6);
+        part(14, 39, 8, 6, 0x080a14);
+        part(26, 39, 8, 6, 0x080a14);
     }
 
     void loadLevel(int index) {

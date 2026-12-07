@@ -37,7 +37,7 @@ public:
             if (input.confirmPressed()) {
                 launched_ = true;
                 ballDX_ = 160.0f;
-                ballDY_ = -220.0f;
+                ballDY_ = -std::min(300.0f, 220.0f + level_ * 6.0f);
             }
             resetBallPosition();
             return;
@@ -84,7 +84,7 @@ public:
         }
 
         if (remaining_ == 0) {
-            if (level_ == 3) {
+            if (level_ == kLevelCount) {
                 won_ = true;
             } else {
                 ++level_;
@@ -132,14 +132,14 @@ public:
         renderer.text("LIVES", side, 264, 2, 0x8994bd);
         renderer.text(std::to_string(lives_), side, 292, 3, 0xf4f4f4);
         renderer.text("LEVEL", side, 340, 2, 0x8994bd);
-        renderer.text(std::to_string(level_), side, 368, 3, 0xf4f4f4);
+        renderer.text(std::to_string(level_) + "/" + std::to_string(kLevelCount), side, 368, 3, 0xf4f4f4);
         renderer.text("BRICKS", side, 416, 2, 0x8994bd);
         renderer.text(std::to_string(remaining_), side, 444, 3, 0xf4f4f4);
         renderer.text("ARROWS MOVE", side, 512, 2, 0xbec6df);
         renderer.text("SPACE LAUNCH", side, 540, 2, 0xbec6df);
 
         if (gameOver_) renderer.overlay("GAME OVER", "PRESS R TO RESTART", 0xe34b59, kPlayfield);
-        else if (won_) renderer.overlay("YOU WIN", "PRESS R TO RESTART", 0xf4e99b, kPlayfield);
+        else if (won_) renderer.overlay("ALL 12 CLEAR", "PRESS R TO PLAY AGAIN", 0xf4e99b, kPlayfield);
         else if (!launched_) renderer.overlay("LEVEL " + std::to_string(level_), "PRESS SPACE", 0xf4e99b, kPlayfield);
     }
 
@@ -169,12 +169,44 @@ private:
         static constexpr Pixel colors[] = {0xe34b59, 0xf39c35, 0xf1d34a, 0x57c95b, 0x22c7d6, 0xaa66d8};
         bricks_.clear();
         remaining_ = 0;
-        const int rows = level_ + 3;
+        const int rows = std::min(10, 3 + (level_ + 1) / 2);
         for (int row = 0; row < rows; ++row) {
             for (int column = 0; column < 8; ++column) {
                 bool present = true;
-                if (level_ == 2) present = !((row == 0 || row == 4) && (column == 0 || column == 7));
-                if (level_ == 3) present = (row + column) % 5 != 0;
+                switch (level_) {
+                    case 2:
+                        present = !((row == 0 || row == rows - 1) && (column == 0 || column == 7));
+                        break;
+                    case 3:
+                        present = (row + column) % 5 != 0;
+                        break;
+                    case 4:
+                        present = column % 3 != 0;
+                        break;
+                    case 5:
+                        present = row < 4 ? (column >= row && column < 8 - row) : true;
+                        break;
+                    case 6:
+                        present = (row + column) % 2 == 0;
+                        break;
+                    case 8:
+                        present = row % 2 == 0 || (column > 0 && column < 7);
+                        break;
+                    case 9:
+                        present = row >= 4 || (column >= 2 && column <= 5);
+                        break;
+                    case 10: {
+                        const int dx = column < 4 ? 3 - column : column - 4;
+                        const int dy = row < 4 ? 4 - row : row - 4;
+                        present = dx * dx + dy * dy <= 16;
+                        break;
+                    }
+                    case 11:
+                        present = (row + column) % 4 != 0;
+                        break;
+                    default:
+                        break;
+                }
                 if (!present) continue;
                 bricks_.push_back({static_cast<float>(18 + column * 56), static_cast<float>(44 + row * 24),
                                    52, 18, (rows - row) * 10, colors[row], true});
@@ -194,6 +226,8 @@ private:
         ballDY_ = 0.0f;
         resetBallPosition();
     }
+
+    static constexpr int kLevelCount = 12;
 
     std::vector<Brick> bricks_;
     float paddleX_ = 240.0f;

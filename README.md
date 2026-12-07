@@ -1,7 +1,19 @@
 # Pixelblock · 像素方块厅
 
 六个像素小游戏装进一个窗口：**方块、打砖、贪吃蛇、赛车、推箱、空战**。
+推箱子内置 Game Boy 经典 **108 关**，打砖块 **12 关**，通关后有明确的全部通关提示。
 同一套核心代码，构建出 Linux、Windows、Android、iOS 四个平台的版本。
+
+## 2.0 更新内容
+
+- **推箱子**：内置 Game Boy 经典 108 关，逐关显示进度，最终有关卡全部完成提示。
+- **打砖块**：扩展为 12 关，全部完成后显示通关画面，不再只提示重复挑战原有关卡。
+- **日语游戏界面**：仅当系统语言为日语时，菜单、HUD、操作说明、暂停和通关提示切换为 7×7 点阵片假名；其他语言保持英文，不跟随中文系统变化。
+- **App 名称本地化**：简中「像素方块厅」、繁中「像素方塊廳」、日文「ピクセルブロック」，其他语言显示 Pixelblock。
+- **电脑端 Big Sur 风格游戏机图标**：Reuben 喜欢 macOS Big Sur 的轻拟物图标风格，因此保留独立游戏机外框与透明背景，四个角统一为圆润弧形，并加入轻渐变、细描边与柔和阴影。
+- **手机端 Big Sur 风格图标与实际触控按钮**：同样采用 Reuben 喜爱的 Big Sur 轻拟物风格，十字键和 A/B 使用统一材质；iOS 使用苹果要求的 1024×1024 满版正方形原图，由系统套用圆角；Android 提供普通与自适应图标。
+- **空战配色**：我方使用金属红机身与金色座舱盖；敌方使用暖灰白机身，五种座舱盖调整为中等饱和度，保留颜色区分。
+- **窗口整合**：六个游戏均在同一个应用窗口内切换，不再启动独立游戏窗口。
 
 这六个游戏，是我小时候在 Game Boy 和功能机上玩得最多的六款。那时候没有网络、没有攻略、没有 3A 大作，一个方块、一条蛇、几块砖，就能让人抱着机器坐一下午。现在把它们装进一个小窗口里，操作还是那几个键，规则还是那几条，但那种简单的快乐，真的回来了。
 
@@ -13,24 +25,24 @@
 
 | 平台 | 文件 | 验证状态 |
 |---|---|---|
-| Linux Mint（deb） | `pixelblock_1.3.2_amd64.deb` | **已实测** |
-| Fedora / openSUSE（rpm） | `pixelblock-1.3.2-1.x86_64.rpm` | 构建通过，未实测 |
+| Linux Mint（deb） | `pixelblock_2.0.0_amd64.deb` | **已实测** |
+| Fedora / openSUSE（rpm） | `pixelblock-2.0.0-1.x86_64.rpm` | 构建通过，未实测 |
 | Windows（XP–11） | `Pixelblock.exe` | Wine 下验证，未在真实 XP 机器实测 |
-| Android（APK） | `pixelblock-1.3.2.apk` | 模拟器验证，未在真机实测 |
-| iPhone / iPad（iPA） | `pixelblock-1.3.2-ios.ipa` | **已实测**（iPhone 15 Pro / iOS 27，无问题），需要自签 |
+| Android（APK） | `pixelblock-2.0.0.apk` | 模拟器验证，未在真机实测 |
+| iPhone / iPad（iPA） | `pixelblock-2.0.0-ios.ipa` | 2.0 完成构建与包内检查；旧版已在 iPhone 15 Pro / iOS 27 实测，需要自签 |
 
 ## 安装
 
 ### Linux Mint / Debian / Ubuntu
 
 ```bash
-sudo apt install ./pixelblock_1.3.2_amd64.deb
+sudo apt install ./pixelblock_2.0.0_amd64.deb
 ```
 
 ### Fedora / openSUSE
 
 ```bash
-sudo dnf install ./pixelblock-1.3.2-1.x86_64.rpm
+sudo dnf install ./pixelblock-2.0.0-1.x86_64.rpm
 ```
 
 ### Windows
@@ -39,7 +51,7 @@ sudo dnf install ./pixelblock-1.3.2-1.x86_64.rpm
 
 ### Android
 
-允许安装未知来源应用后直接安装，或 `adb install pixelblock-1.3.2.apk`。最低 Android 6.0，包含 arm64、armeabi-v7a、x86_64 三种库。
+允许安装未知来源应用后直接安装，或 `adb install pixelblock-2.0.0.apk`。最低 Android 6.0，包含 arm64、armeabi-v7a、x86_64 三种库。
 
 ### iOS
 
@@ -68,7 +80,7 @@ Bundle ID 为 `com.reuben.pixelblock`，可与自用版（`com.reuben.pixelboy`�
 - **iPad**：支持四个方向，棋盘按可用高度缩放，控制带保留最小高度。
 - 桌面端固定 720×700 逻辑分辨率，最近邻放大。
 
-![手机端](docs/android-phone.png)
+![手机端 2.0](docs/android-phone-2.0.png)
 ![折叠屏](docs/android-foldable.png)
 
 ## 关于这个项目
