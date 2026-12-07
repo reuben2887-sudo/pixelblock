@@ -7,7 +7,7 @@ BUILD ?= build
 APPNAME ?= Pixelblock
 ICONS ?= icons
 PLIST ?= src/Info.plist
-IPA ?= pixelblock-2.0.1-ios.ipa
+IPA ?= pixelblock-2.1.0-ios.ipa
 EXTRA_CXXFLAGS ?=
 EXTRA_LDFLAGS ?=
 

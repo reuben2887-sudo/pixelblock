@@ -69,6 +69,7 @@ inline Glyph japaneseGlyph(std::uint32_t cp) {
         case 0x30e4: return {48, 63, 123, 22, 24, 8, 8}; // ヤ
         case 0x30e5: return {0, 62, 6, 6, 6, 127, 0}; // ュ
         case 0x30e6: return {0, 62, 6, 6, 6, 127, 0}; // ユ
+        case 0x30e7: return {126, 6, 6, 126, 2, 126, 126}; // ョ
         case 0x30e8: return {126, 2, 6, 126, 2, 126, 126}; // ヨ
         case 0x30e9: return {60, 0, 126, 6, 4, 24, 48}; // ラ
         case 0x30ea: return {34, 34, 34, 34, 6, 12, 8}; // リ

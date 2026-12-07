@@ -52,6 +52,7 @@ inline std::string translate(const std::string &value) {
         {"SCORE", u8"スコア"}, {"BEST", u8"ベスト"}, {"LINES", u8"ライン"},
         {"LEVEL", u8"レベル"}, {"NEXT", u8"ネクスト"}, {"LIVES", u8"ライフ"},
         {"BRICKS", u8"レンガ"}, {"LENGTH", u8"ナガサ"}, {"SPEED", u8"スピード"},
+        {"POSITION", u8"ポジション"},
         {"MOVES", u8"イドウ"}, {"PUSHES", u8"オス"}, {"GOALS", u8"ゴール"},
         {"ARROWS/WASD", u8"カーソル/WASD"}, {"DRIVE", u8"ドライブ"},
         {"MOVE", u8"イドウ"}, {"AUTO FIRE", u8"オートファイア"},

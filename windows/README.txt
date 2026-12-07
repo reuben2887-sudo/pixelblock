@@ -1,4 +1,4 @@
-Pixelblock 2.0.1 for Windows
+Pixelblock 2.1.0 for Windows
 ============================
 
 Portable pixel game collection. No installer and no external DLLs required.
