@@ -17,9 +17,26 @@
 #include <string>
 #include <windowsx.h>
 
+const wchar_t *localizedTitle() {
+    const LANGID language = GetUserDefaultUILanguage();
+    if (PRIMARYLANGID(language) == LANG_CHINESE) {
+        switch (SUBLANGID(language)) {
+            case SUBLANG_CHINESE_TRADITIONAL:
+            case SUBLANG_CHINESE_HONGKONG:
+            case SUBLANG_CHINESE_MACAU:
+                return L"像素方塊廳";
+            default:
+                return L"像素方块厅";
+        }
+    }
+    if (PRIMARYLANGID(language) == LANG_JAPANESE) return L"ピクセルブロック";
+    return L"Pixelblock";
+}
+
 class App {
 public:
     explicit App(HINSTANCE instance) : instance_(instance) {
+        ui::setJapanese(PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_JAPANESE);
         WNDCLASSEXW windowClass{};
         windowClass.cbSize = sizeof(windowClass);
         windowClass.style = CS_HREDRAW | CS_VREDRAW;
@@ -45,7 +62,7 @@ public:
         const int x = std::max(0, (GetSystemMetrics(SM_CXSCREEN) - width) / 2);
         const int y = std::max(0, (GetSystemMetrics(SM_CYSCREEN) - height) / 2);
         g_app = this;
-        window_ = CreateWindowExW(0, brand::kWindowClass, brand::kTitleW, style, x, y,
+        window_ = CreateWindowExW(0, brand::kWindowClass, localizedTitle(), style, x, y,
                                   width, height, nullptr, nullptr, instance_, nullptr);
         if (!window_) throw std::runtime_error("Cannot create the game window.");
         if (!renderer_.create(window_)) throw std::runtime_error("Cannot initialize the renderer.");

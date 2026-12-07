@@ -7,7 +7,7 @@ BUILD ?= build
 APPNAME ?= Pixelblock
 ICONS ?= icons
 PLIST ?= src/Info.plist
-IPA ?= pixelblock-1.3.2-ios.ipa
+IPA ?= pixelblock-2.0.0-ios.ipa
 EXTRA_CXXFLAGS ?=
 EXTRA_LDFLAGS ?=
 
@@ -45,6 +45,7 @@ $(APP)/$(APPNAME): $(OBJECTS) $(PLIST) $(ICONFILES)
 		$(CXX) $(OBJECTS) -o $@ $(LDFLAGS) $(FRAMEWORKS)
 	cp $(PLIST) $(APP)/Info.plist
 	cp $(ICONFILES) $(APP)/
+	cp -R src/en.lproj src/zh-Hans.lproj src/zh-Hant.lproj src/ja.lproj $(APP)/
 	printf 'APPL????' > $(APP)/PkgInfo
 
 ipa: $(APP)/$(APPNAME)

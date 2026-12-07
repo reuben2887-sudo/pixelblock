@@ -44,8 +44,39 @@ int keyFromKeysym(KeySym symbol) {
     return 0;
 }
 
+bool japaneseSystemLanguage() {
+    const char *variables[] = {"LC_ALL", "LC_MESSAGES", "LANG"};
+    for (const char *name : variables) {
+        const char *value = std::getenv(name);
+        if (value && *value) return std::string(value).find("ja") == 0;
+    }
+    return false;
+}
+
+std::string localizedTitle() {
+    const char *variables[] = {"LC_ALL", "LC_MESSAGES", "LANG"};
+    std::string locale;
+    for (const char *name : variables) {
+        const char *value = std::getenv(name);
+        if (value && *value) {
+            locale = value;
+            break;
+        }
+    }
+    if (locale.find("zh_TW") == 0 || locale.find("zh_HK") == 0 ||
+        locale.find("zh_MO") == 0 || locale.find("zh_Hant") == 0) {
+        return u8"像素方塊廳";
+    }
+    if (locale.find("ja") == 0) return u8"ピクセルブロック";
+    if (locale.find("zh_CN") == 0 || locale.find("zh_SG") == 0 ||
+        locale.find("zh_Hans") == 0) {
+        return u8"像素方块厅";
+    }
+    return "Pixelblock";
+}
+
 void setWindowMetadata(Display *display, Window window) {
-    const std::string title = brand::kTitle;
+    const std::string title = localizedTitle();
     const Atom utf8 = XInternAtom(display, "UTF8_STRING", False);
     const Atom netWmName = XInternAtom(display, "_NET_WM_NAME", False);
     const Atom netWmIconName = XInternAtom(display, "_NET_WM_ICON_NAME", False);
@@ -82,6 +113,7 @@ void setWindowMetadata(Display *display, Window window) {
 }  // namespace
 
 int main() {
+    ui::setJapanese(japaneseSystemLanguage());
     Display *display = XOpenDisplay(nullptr);
     if (!display) {
         std::fprintf(stderr, "%s: cannot open the X11 display.\n", brand::kErrorName);
