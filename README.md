@@ -4,6 +4,13 @@
 推箱子内置 Game Boy 经典 **108 关**，打砖块 **12 关**，通关后有明确的全部通关提示。
 同一套核心代码，构建出 Linux、Windows、Android、iOS 四个平台的版本。
 
+## 2.1.1 Android 触感反馈
+
+- 十字键、R/Z、菜单与音量键使用轻触反馈，A/B 使用更明确的点击反馈，菜单卡片也有轻触反馈。
+- Android 11 及以上优先使用 `PRIMITIVE_TICK / PRIMITIVE_CLICK`，Android 10 使用预定义效果，Android 8/9 使用短促波形，Android 6/7 使用极短振动回退。
+- 只在首次按下和方向切换时触发，不随长按或自动连发连续振动；无振动硬件的设备自动跳过。
+- 触感层级与 iOS 保持一致，具体强弱会受各品牌马达和系统触感设置影响。
+
 ## 2.1.0 赛车更新
 
 - **第 9 位发车**：前方 8 辆、后方 8 辆，玩家从 17 车集团的中间出发，不再从队尾或首位起步。
@@ -37,7 +44,7 @@
 | Linux Mint（deb） | `pixelblock_2.1.0_amd64.deb` | **已实测** |
 | Fedora / openSUSE（rpm） | `pixelblock-2.1.0-1.x86_64.rpm` | 构建通过，未实测 |
 | Windows（XP–11） | `Pixelblock.exe` | Wine 下验证，未在真实 XP 机器实测 |
-| Android（APK） | `pixelblock-2.1.0.apk` | 模拟器验证，未在真机实测 |
+| Android（APK） | `pixelblock-2.1.1.apk` | 红米 K100 Pro Max 已实测基础操作，新增触感反馈待更多真机验证 |
 | iPhone / iPad（iPA） | `pixelblock-2.1.0-ios.ipa` | 2.1.0 完成构建与包内检查；旧版已在 iPhone 15 Pro / iOS 27 实测，需要自签 |
 
 ## 安装
@@ -60,7 +67,7 @@ sudo dnf install ./pixelblock-2.1.0-1.x86_64.rpm
 
 ### Android
 
-允许安装未知来源应用后直接安装，或 `adb install pixelblock-2.1.0.apk`。最低 Android 6.0，包含 arm64、armeabi-v7a、x86_64 三种库。
+允许安装未知来源应用后直接安装，或 `adb install pixelblock-2.1.1.apk`。最低 Android 6.0，包含 arm64、armeabi-v7a、x86_64 三种库。
 
 ### iOS
 

@@ -312,7 +312,6 @@ private:
                 }
                 break;
             case APP_CMD_GAINED_FOCUS:
-                hideSystemBars();
                 break;
             case APP_CMD_LOST_FOCUS:
                 if (session_) session_->pauseForBackground();
@@ -324,57 +323,8 @@ private:
         }
     }
 
-    // Large screens keep a taskbar and gesture bar on top of the app; hide
-    // both so the control row is never covered.
-    void hideSystemBars() {
-        if (!state_->activity || !state_->activity->clazz) return;
-        JNIEnv *env = nullptr;
-        state_->activity->vm->AttachCurrentThread(&env, nullptr);
-        if (!env) return;
-        jobject activity = state_->activity->clazz;
-        jclass activityClass = env->GetObjectClass(activity);
-        jmethodID getWindow = env->GetMethodID(activityClass, "getWindow",
-                                               "()Landroid/view/Window;");
-        if (!getWindow) return;
-        jobject window = env->CallObjectMethod(activity, getWindow);
-        jclass windowClass = env->GetObjectClass(window);
-        jmethodID getDecorView = env->GetMethodID(windowClass, "getDecorView",
-                                                  "()Landroid/view/View;");
-        if (!getDecorView) return;
-        jobject decorView = env->CallObjectMethod(window, getDecorView);
-        jclass viewClass = env->GetObjectClass(decorView);
-        jmethodID setVisibility = env->GetMethodID(viewClass, "setSystemUiVisibility", "(I)V");
-        if (setVisibility) {
-            const jint flags = 0x2 | 0x4 | 0x100 | 0x200 | 0x400 | 0x1000;  // immersive sticky
-            env->CallVoidMethod(decorView, setVisibility, flags);
-        }
-        // Android 11+ ignores the legacy flags on some large screens; the
-        // insets controller hides the taskbar and gesture bar for real.
-        jmethodID getController = env->GetMethodID(windowClass, "getInsetsController",
-                                                   "()Landroid/view/WindowInsetsController;");
-        if (getController) {
-            jobject controller = env->CallObjectMethod(window, getController);
-            if (controller) {
-                jclass controllerClass = env->GetObjectClass(controller);
-                jmethodID setBehavior = env->GetMethodID(controllerClass,
-                                                         "setSystemBarsBehavior", "(I)V");
-                jmethodID hideBars = env->GetMethodID(controllerClass, "hide", "(I)V");
-                if (setBehavior) env->CallVoidMethod(controller, setBehavior, 2);
-                if (hideBars) env->CallVoidMethod(controller, hideBars, 0x7);
-                env->DeleteLocalRef(controllerClass);
-                env->DeleteLocalRef(controller);
-            }
-        }
-        env->DeleteLocalRef(viewClass);
-        env->DeleteLocalRef(decorView);
-        env->DeleteLocalRef(windowClass);
-        env->DeleteLocalRef(window);
-        env->DeleteLocalRef(activityClass);
-    }
-
     void openWindow() {
         if (!state_->window) return;
-        hideSystemBars();
         window_ = state_->window;
         ANativeWindow_acquire(window_);
         ANativeWindow_setBuffersGeometry(window_, 0, 0, WINDOW_FORMAT_RGBA_8888);
@@ -638,6 +588,7 @@ private:
             input_.mouseX = (x - ui.game.x) * kGameWidth / ui.game.width;
             input_.mouseY = (y - ui.game.y) * kGameHeight / ui.game.height;
             input_.mouseClick = true;
+            haptic(false);
             return;
         }
 
@@ -721,6 +672,96 @@ private:
         return 0;
     }
 
+    void haptic(bool medium) {
+        JNIEnv *env = nullptr;
+        state_->activity->vm->AttachCurrentThread(&env, nullptr);
+        if (!env || env->PushLocalFrame(64) < 0) return;
+        auto clearException = [env]() {
+            if (env->ExceptionCheck()) env->ExceptionClear();
+        };
+
+        jclass buildVersion = env->FindClass("android/os/Build$VERSION");
+        jfieldID sdkField = env->GetStaticFieldID(buildVersion, "SDK_INT", "I");
+        const jint sdk = env->GetStaticIntField(buildVersion, sdkField);
+        jobject activity = state_->activity->clazz;
+        jclass activityClass = env->GetObjectClass(activity);
+        jmethodID getSystemService = env->GetMethodID(activityClass, "getSystemService",
+                                                       "(Ljava/lang/String;)Ljava/lang/Object;");
+        jobject vibrator = nullptr;
+        if (sdk >= 31) {
+            jstring service = env->NewStringUTF("vibrator_manager");
+            jobject manager = env->CallObjectMethod(activity, getSystemService, service);
+            jclass managerClass = env->GetObjectClass(manager);
+            jmethodID getDefault = env->GetMethodID(managerClass, "getDefaultVibrator",
+                                                     "()Landroid/os/Vibrator;");
+            vibrator = env->CallObjectMethod(manager, getDefault);
+        } else {
+            jstring service = env->NewStringUTF("vibrator");
+            vibrator = env->CallObjectMethod(activity, getSystemService, service);
+        }
+        clearException();
+        if (!vibrator) {
+            env->PopLocalFrame(nullptr);
+            return;
+        }
+
+        jclass vibratorClass = env->GetObjectClass(vibrator);
+        jmethodID hasVibrator = env->GetMethodID(vibratorClass, "hasVibrator", "()Z");
+        if (!env->CallBooleanMethod(vibrator, hasVibrator)) {
+            env->PopLocalFrame(nullptr);
+            return;
+        }
+
+        jobject effect = nullptr;
+        jclass effectClass = nullptr;
+        if (sdk >= 26) effectClass = env->FindClass("android/os/VibrationEffect");
+        if (sdk >= 31) {
+            jclass compositionClass = env->FindClass("android/os/VibrationEffect$Composition");
+            jmethodID constructor = env->GetMethodID(compositionClass, "<init>", "()V");
+            jobject composition = env->NewObject(compositionClass, constructor);
+            const jint primitive = medium ? 1 : 2;
+            jmethodID hasPrimitive = env->GetMethodID(vibratorClass, "hasPrimitive", "(I)Z");
+            const jboolean supported = hasPrimitive &&
+                env->CallBooleanMethod(vibrator, hasPrimitive, primitive);
+            if (supported) {
+                jmethodID addPrimitive = env->GetMethodID(compositionClass, "addPrimitive",
+                    "(IF)Landroid/os/VibrationEffect$Composition;");
+                env->CallObjectMethod(composition, addPrimitive, primitive,
+                                      medium ? 0.8f : 0.5f);
+                jmethodID compose = env->GetMethodID(compositionClass, "compose",
+                                                      "()Landroid/os/VibrationEffect;");
+                effect = env->CallObjectMethod(composition, compose);
+            }
+            clearException();
+        }
+        if (!effect && sdk >= 29) {
+            jmethodID createPredefined = env->GetStaticMethodID(effectClass, "createPredefined",
+                "(I)Landroid/os/VibrationEffect;");
+            effect = env->CallStaticObjectMethod(effectClass, createPredefined, medium ? 0 : 2);
+            clearException();
+        }
+        if (!effect && sdk >= 26) {
+            jmethodID hasAmplitude = env->GetMethodID(vibratorClass, "hasAmplitudeControl", "()Z");
+            const jboolean amplitudeControl = env->CallBooleanMethod(vibrator, hasAmplitude);
+            const jint amplitude = amplitudeControl ? (medium ? 150 : 85) : -1;
+            jmethodID createOneShot = env->GetStaticMethodID(effectClass, "createOneShot",
+                "(JI)Landroid/os/VibrationEffect;");
+            effect = env->CallStaticObjectMethod(effectClass, createOneShot,
+                                                  medium ? 24LL : 12LL, amplitude);
+            clearException();
+        }
+        if (effect) {
+            jmethodID vibrate = env->GetMethodID(vibratorClass, "vibrate",
+                                                  "(Landroid/os/VibrationEffect;)V");
+            env->CallVoidMethod(vibrator, vibrate, effect);
+        } else {
+            jmethodID vibrate = env->GetMethodID(vibratorClass, "vibrate", "(J)V");
+            env->CallVoidMethod(vibrator, vibrate, medium ? 24LL : 12LL);
+        }
+        clearException();
+        env->PopLocalFrame(nullptr);
+    }
+
     void keyDown(int key) {
         input_.down[key] = true;
         input_.pressed[key] = true;
@@ -729,6 +770,7 @@ private:
         for (int i = 0; i < 4; ++i) {
             if (directions_[i] == key) repeatAt_[i] = now() + 0.30;
         }
+        haptic(key == VK_SPACE || key == 'P');
     }
 
     void keyUp(int key) {
