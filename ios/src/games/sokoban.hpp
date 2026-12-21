@@ -12,7 +12,7 @@
 
 class SokobanGame final : public Game {
 public:
-    static constexpr Bounds kPlayfield{32, 90, 480, 560};
+    static constexpr Bounds kPlayfield{32, 116, 480, 534};
 
     SokobanGame() { loadLevel(0); }
 

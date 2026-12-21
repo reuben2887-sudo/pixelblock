@@ -14,7 +14,7 @@
 
 class SnakeGame final : public Game {
 public:
-    static constexpr Bounds kPlayfield{32, 90, 480, 480};
+    static constexpr Bounds kPlayfield{32, 116, 480, 480};
 
     SnakeGame() : rng_(randomSeed()) { reset(); }
 

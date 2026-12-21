@@ -58,6 +58,40 @@ public:
     }
 
     void text(const std::string &value, int x, int y, int scale, Pixel color) {
+        const ui::Cutout cutout = ui::cutout();
+        if (cutout.active() && value == "8BIT" && y == 29 && scale == 2) {
+            const int rightWidth = kScreenWidth - static_cast<int>(cutout.rightStart);
+            x = static_cast<int>(cutout.rightStart) + (rightWidth - textWidth(value, scale)) / 2;
+            y = cutout.tagCenterY() - (7 * scale) / 2;
+        }
+        if (cutout.active() && y == 20 && scale == 4) {
+            const int leftWidth = static_cast<int>(cutout.leftWidth);
+            const int top = 30;
+            if (ui::japanese()) {
+                const std::string title = ui::translate(value);
+                int titleScale = 3;
+                while (titleScale > 2 && textWidth(title, titleScale) > leftWidth - 36) {
+                    --titleScale;
+                }
+                text(title, (leftWidth - textWidth(title, titleScale)) / 2, top, titleScale, color);
+                return;
+            }
+            if (value.rfind("PIXEL ", 0) == 0) {
+                const std::string first = "PIXEL";
+                const std::string second = value.substr(6);
+                int titleScale = 3;
+                while (titleScale > 2 &&
+                       std::max(textWidth(first, titleScale), textWidth(second, titleScale)) >
+                           leftWidth - 36) {
+                    --titleScale;
+                }
+                const int gap = 2 * titleScale;
+                text(first, (leftWidth - textWidth(first, titleScale)) / 2, top, titleScale, color);
+                text(second, (leftWidth - textWidth(second, titleScale)) / 2,
+                     top + 7 * titleScale + gap, titleScale, color);
+                return;
+            }
+        }
         const std::string translated = ui::translate(value);
         int cursor = x;
         for (std::size_t offset = 0; offset < translated.size();) {

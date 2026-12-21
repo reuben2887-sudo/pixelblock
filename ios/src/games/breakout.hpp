@@ -12,7 +12,7 @@
 
 class BreakoutGame final : public Game {
 public:
-    static constexpr Bounds kPlayfield{32, 90, 480, 560};
+    static constexpr Bounds kPlayfield{32, 116, 480, 534};
 
     BreakoutGame() { reset(); }
 
@@ -56,9 +56,9 @@ public:
         if (ballY_ <= 0.0f) { ballY_ = 0.0f; ballDY_ = std::abs(ballDY_); }
 
         const float paddleLeft = paddleX_ - 41.0f;
-        if (ballDY_ > 0.0f && previousY + 10.0f <= 526.0f && ballY_ + 10.0f >= 526.0f &&
+        if (ballDY_ > 0.0f && previousY + 10.0f <= 500.0f && ballY_ + 10.0f >= 500.0f &&
             ballX_ + 10.0f >= paddleLeft && ballX_ <= paddleLeft + 82.0f) {
-            ballY_ = 516.0f;
+            ballY_ = 490.0f;
             float offset = (ballX_ + 5.0f - paddleX_) / 41.0f;
             offset = std::max(-0.88f, std::min(0.88f, offset));
             const float speed = std::min(410.0f, __builtin_sqrtf(ballDX_ * ballDX_ + ballDY_ * ballDY_) * 1.012f);
@@ -94,7 +94,7 @@ public:
             return;
         }
 
-        if (ballY_ > 560.0f) {
+        if (ballY_ > 534.0f) {
             --lives_;
             if (lives_ <= 0) {
                 gameOver_ = true;
@@ -121,7 +121,7 @@ public:
             if (brick.alive) renderer.block(left + static_cast<int>(brick.x), top + static_cast<int>(brick.y),
                                             brick.width, brick.height, brick.color);
         }
-        renderer.block(left + static_cast<int>(paddleX_) - 41, top + 526, 82, 12, 0xf1d34a);
+        renderer.block(left + static_cast<int>(paddleX_) - 41, top + 500, 82, 12, 0xf1d34a);
         renderer.block(left + static_cast<int>(ballX_), top + static_cast<int>(ballY_), 10, 10, 0xf4f4f4);
 
         constexpr int side = 552;
@@ -217,7 +217,7 @@ private:
 
     void resetBallPosition() {
         ballX_ = paddleX_ - 5.0f;
-        ballY_ = 513.0f;
+        ballY_ = 487.0f;
     }
 
     void resetBall() {

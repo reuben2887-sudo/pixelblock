@@ -4,6 +4,15 @@
 推箱子内置 Game Boy 经典 **108 关**，打砖块 **12 关**，通关后有明确的全部通关提示。
 同一套核心代码，构建出 Linux、Windows、Android、iOS 四个平台的版本。
 
+## 2.1.7 iPhone 全面屏顶部布局与十字键优化
+
+- 刘海屏与动态岛机型把游戏画面延伸到屏幕顶部，不再用整条黑色安全区遮住。
+- 主菜单左侧两行显示 `PIXEL` / `BLOCKS`，右侧两行显示 `6 PIXEL` / `GAMES`，全部居中并加大外侧留白。
+- 游戏内标题改为两行完整标题并整体下移；右侧 `8BIT` 与主菜单 `6 PIXEL GAMES` 使用同一水平中心和垂直中心。
+- 六个游戏的场地外框统一从 y=110 开始，与主菜单卡片安全线一致，不再碰到药丸。
+- 保留老版十字键圆角与轮廓，只提亮渐变底部，并让下箭头与上箭头保持完全旋转对称；iOS 与 Android 已同步。
+- 使用公开 `nativeBounds` 与 `safeAreaInsets` 区分刘海、动态岛和更小药丸，不调用私有接口；iPad 与非刘海设备保持原布局。
+
 ## 2.1.1 Android 触感反馈
 
 - 十字键、R/Z、菜单与音量键使用轻触反馈，A/B 使用更明确的点击反馈，菜单卡片也有轻触反馈。
@@ -44,8 +53,8 @@
 | Linux Mint（deb） | `pixelblock_2.1.0_amd64.deb` | **已实测** |
 | Fedora / openSUSE（rpm） | `pixelblock-2.1.0-1.x86_64.rpm` | 构建通过，未实测 |
 | Windows（XP–11） | `Pixelblock.exe` | Wine 下验证，未在真实 XP 机器实测 |
-| Android（APK） | `pixelblock-2.1.1.apk` | 红米 K100 Pro Max 已实测基础操作，新增触感反馈待更多真机验证 |
-| iPhone / iPad（iPA） | `pixelblock-2.1.0-ios.ipa` | 2.1.0 完成构建与包内检查；旧版已在 iPhone 15 Pro / iOS 27 实测，需要自签 |
+| Android（APK） | `pixelblock-2.1.2.apk` | 红米 K100 Pro Max 已实测基础操作，新增触感反馈待更多真机验证 |
+| iPhone / iPad（iPA） | `pixelblock-2.1.7-ios.ipa` | 2.1.7 完成构建与三种顶部开孔几何检测；旧版已在 iPhone 15 Pro / iOS 27 实测，需要自签 |
 
 ## 安装
 
@@ -67,7 +76,7 @@ sudo dnf install ./pixelblock-2.1.0-1.x86_64.rpm
 
 ### Android
 
-允许安装未知来源应用后直接安装，或 `adb install pixelblock-2.1.1.apk`。最低 Android 6.0，包含 arm64、armeabi-v7a、x86_64 三种库。
+允许安装未知来源应用后直接安装，或 `adb install pixelblock-2.1.2.apk`。最低 Android 6.0，包含 arm64、armeabi-v7a、x86_64 三种库。
 
 ### iOS
 

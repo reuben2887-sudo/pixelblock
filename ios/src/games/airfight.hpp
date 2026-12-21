@@ -14,7 +14,7 @@
 
 class AirfightGame final : public Game {
 public:
-    static constexpr Bounds kPlayfield{32, 90, 480, 560};
+    static constexpr Bounds kPlayfield{32, 116, 480, 534};
 
     AirfightGame() : rng_(randomSeed()) { reset(); }
 
@@ -23,7 +23,7 @@ public:
         enemies_.clear();
         particles_.clear();
         playerX_ = 240.0f;
-        playerY_ = 478.0f;
+        playerY_ = 460.0f;
         elapsed_ = 0.0f;
         shootTimer_ = 0.0f;
         spawnTimer_ = 0.8f;
@@ -48,7 +48,7 @@ public:
         playerX_ += (input.right() - input.left()) * 290.0f * dt;
         playerY_ += (input.downKey() - input.up()) * 290.0f * dt;
         playerX_ = std::max(20.0f, std::min(460.0f, playerX_));
-        playerY_ = std::max(240.0f, std::min(490.0f, playerY_));
+        playerY_ = std::max(240.0f, std::min(470.0f, playerY_));
         starOffset_ += 40.0f * dt;
         if (starOffset_ >= 32.0f) starOffset_ -= 32.0f;
 
@@ -121,14 +121,14 @@ public:
         }
 
         for (auto &enemy : enemies_) {
-            if (enemy.alive && enemy.y > 560.0f) {
+            if (enemy.alive && enemy.y > kPlayfield.height) {
                 enemy.alive = false;
                 loseLife(audio);
             }
         }
 
         bullets_.erase(std::remove_if(bullets_.begin(), bullets_.end(), [](const Bullet &bullet) {
-            return !bullet.alive || bullet.y < -20.0f || bullet.y > 580.0f;
+            return !bullet.alive || bullet.y < -20.0f || bullet.y > kPlayfield.height + 20.0f;
         }), bullets_.end());
         enemies_.erase(std::remove_if(enemies_.begin(), enemies_.end(), [](const Enemy &enemy) {
             return !enemy.alive || enemy.y > 600.0f;
@@ -248,7 +248,8 @@ private:
                     if (pixel == 'X') color = 0x080a14;
                     const int px = x + column * 2;
                     const int py = y + row * 2;
-                    if (px < 32 || px + 2 > 512 || py < 90 || py + 2 > 650) continue;
+                    if (px < 32 || px + 2 > 512 || py < kPlayfield.top ||
+                        py + 2 > kPlayfield.top + kPlayfield.height) continue;
                     renderer.rect(px, py, 2, 2, color);
                 }
             }
@@ -263,7 +264,8 @@ private:
                     if (pixel == 'C') color = 0xd6ad46;
                     const int px = x + column * 2;
                     const int py = y + row * 2;
-                    if (px < 32 || px + 2 > 512 || py < 90 || py + 2 > 650) continue;
+                    if (px < 32 || px + 2 > 512 || py < kPlayfield.top ||
+                        py + 2 > kPlayfield.top + kPlayfield.height) continue;
                     renderer.rect(px, py, 2, 2, color);
                 }
             }

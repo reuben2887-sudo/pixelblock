@@ -13,7 +13,7 @@
 
 class TetrisGame final : public Game {
 public:
-    static constexpr Bounds kPlayfield{40, 90, 280, 560};
+    static constexpr Bounds kPlayfield{50, 116, 260, 520};
 
     TetrisGame() : rng_(randomSeed()) {
         const char *base[7][4] = {
@@ -81,18 +81,18 @@ public:
         renderer.rect(left - 6, top - 6, kPlayfield.width + 12, kPlayfield.height + 12, 0x5c668e);
         renderer.rect(left - 2, top - 2, kPlayfield.width + 4, kPlayfield.height + 4, 0x090b16);
         renderer.rect(left, top, kPlayfield.width, kPlayfield.height, 0x11162a);
-        for (int x = 1; x < 10; ++x) renderer.rect(left + x * 28, top, 1, kPlayfield.height, 0x202842);
-        for (int y = 1; y < 20; ++y) renderer.rect(left, top + y * 28, kPlayfield.width, 1, 0x202842);
+        for (int x = 1; x < 10; ++x) renderer.rect(left + x * 26, top, 1, kPlayfield.height, 0x202842);
+        for (int y = 1; y < 20; ++y) renderer.rect(left, top + y * 26, kPlayfield.width, 1, 0x202842);
         for (int y = 0; y < 20; ++y) {
             for (int x = 0; x < 10; ++x) {
-                if (board_[y][x]) drawBlock(renderer, left + x * 28, top + y * 28, board_[y][x]);
+                if (board_[y][x]) drawBlock(renderer, left + x * 26, top + y * 26, board_[y][x]);
             }
         }
         if (!gameOver_) {
             for (int y = 0; y < 4; ++y) {
                 for (int x = 0; x < 4; ++x) {
                     if (shapes_[type_][rotation_][y][x] && pieceY_ + y >= 0) {
-                        drawBlock(renderer, left + (pieceX_ + x) * 28, top + (pieceY_ + y) * 28, type_ + 1);
+                        drawBlock(renderer, left + (pieceX_ + x) * 26, top + (pieceY_ + y) * 26, type_ + 1);
                     }
                 }
             }
@@ -138,7 +138,7 @@ private:
         static constexpr Pixel colors[] = {
             0, 0x22c7d6, 0x4269e1, 0xf39c35, 0xf1d34a, 0x57c95b, 0xaa66d8, 0xe34b59
         };
-        renderer.block(x, y, 28, 28, colors[type]);
+        renderer.block(x, y, 26, 26, colors[type]);
     }
 
     float interval() const { return std::max(0.09f, 0.8f - (level() - 1) * 0.07f); }

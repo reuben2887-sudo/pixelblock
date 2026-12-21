@@ -133,8 +133,8 @@
     [cross addClip];
     CGColorSpaceRef colorSpace = CGColorSpaceCreateDeviceRGB();
     NSArray *colors = @[(id)[UIColor whiteColor].CGColor,
-                        (id)[UIColor colorWithRed:222 / 255.0 green:229 / 255.0
-                                               blue:239 / 255.0 alpha:1.0].CGColor];
+                        (id)[UIColor colorWithRed:242 / 255.0 green:245 / 255.0
+                                               blue:250 / 255.0 alpha:1.0].CGColor];
     CGGradientRef gradient = CGGradientCreateWithColors(colorSpace, (__bridge CFArrayRef)colors, nil);
     CGContextDrawLinearGradient(context, gradient, CGPointMake(0, 0), CGPointMake(0, side), 0);
     CGGradientRelease(gradient);

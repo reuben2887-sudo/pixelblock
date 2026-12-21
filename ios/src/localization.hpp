@@ -24,6 +24,29 @@ inline bool &japaneseFlag() {
 inline void setJapanese(bool enabled) { japaneseFlag() = enabled; }
 inline bool japanese() { return japaneseFlag(); }
 
+struct Cutout {
+    float leftWidth = 0.0f;
+    float rightStart = 0.0f;
+    float height = 0.0f;
+    bool island = false;
+
+    bool active() const { return rightStart > leftWidth + 20.0f && height > 0.0f; }
+    int tagScale() const { return island ? 4 : 2; }
+    int tagTop() const { return island ? 24 : 50; }
+    int tagCenterY() const { return tagTop() + 8 * tagScale(); }
+};
+
+inline Cutout &cutoutState() {
+    static Cutout state;
+    return state;
+}
+
+inline void setCutout(float leftWidth, float rightStart, float height, bool island = false) {
+    cutoutState() = {leftWidth, rightStart, height, island};
+}
+
+inline Cutout cutout() { return cutoutState(); }
+
 inline std::uint32_t nextCodepoint(const std::string &value, std::size_t &offset) {
     const auto first = static_cast<std::uint8_t>(value[offset++]);
     if (first < 0x80) return first;

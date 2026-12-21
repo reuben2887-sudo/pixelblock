@@ -472,7 +472,7 @@ private:
         const int corner = std::max(2, side / 28);
         canvas.roundedRect(Rect{ui.dpad.x + arm, ui.dpad.y + 2, arm, side}, corner, 0xc4a43d);
         canvas.roundedRect(Rect{ui.dpad.x, ui.dpad.y + arm + 2, side, arm}, corner, 0xc4a43d);
-        canvas.gradientCross(ui.dpad, arm, corner, 0xffffff, 0xdee5ef);
+        canvas.gradientCross(ui.dpad, arm, corner, 0xffffff, 0xf2f5fa);
 
         Rect active;
         if (visual_[VK_UP]) active = Rect{ui.dpad.x + arm, ui.dpad.y, arm, arm};

@@ -14,7 +14,7 @@
 
 class RacingGame final : public Game {
 public:
-    static constexpr Bounds kPlayfield{32, 90, 480, 560};
+    static constexpr Bounds kPlayfield{32, 116, 480, 534};
 
     RacingGame() : rng_(randomSeed()) { reset(); }
 
@@ -51,7 +51,7 @@ public:
         playerX_ += (input.right() - input.left()) * 285.0f * dt;
         playerY_ += (input.downKey() - input.up()) * 285.0f * dt;
         playerX_ = std::max(20.0f, std::min(460.0f, playerX_));
-        playerY_ = std::max(210.0f, std::min(490.0f, playerY_));
+        playerY_ = std::max(210.0f, std::min(486.0f, playerY_));
         starOffset_ += obstacleSpeed() * 0.22f * dt;
         if (starOffset_ >= 32.0f) starOffset_ -= 32.0f;
 
@@ -357,7 +357,8 @@ private:
                 else if (rotation == 3) { dx = row * 2; dy = (15 - column) * 2; }
                 const int px = x + dx;
                 const int py = y + dy;
-                if (px < 32 || px + 2 > 512 || py < 90 || py + 2 > 650) continue;
+                if (px < 32 || px + 2 > 512 || py < kPlayfield.top ||
+                    py + 2 > kPlayfield.top + kPlayfield.height) continue;
                 renderer.rect(px, py, 2, 2, color);
             }
         }

@@ -86,7 +86,35 @@
     const UIEdgeInsets safe = self.view.safeAreaInsets;
     const CGFloat width = self.view.bounds.size.width;
     const CGFloat height = self.view.bounds.size.height;
-    const CGFloat available = std::max<CGFloat>(0, height - safe.top);
+
+    // Reserve a conservative center cutout only on notched iPhones. Dynamic
+    // Island phones get a narrower reservation so the menu wordmark keeps a
+    // readable size; older notches use the wider reservation. iPads and
+    // non-notched devices keep the regular safe-area layout.
+    CGFloat cutoutWidth = 0.0;
+    bool island = false;
+    if (width > 0 && width < 500.0) {
+        // Newer iPhones are taller and at least 393pt wide; this remains true
+        // when an older SDK reports a legacy top inset for Dynamic Island.
+        if ((width >= 393.0 && height >= 850.0) || safe.top >= 58.0) {
+            cutoutWidth = 128.0;
+            island = true;
+        } else if (safe.top >= 40.0) {
+            cutoutWidth = 200.0;
+        }
+    }
+    const bool hasCutout = cutoutWidth > 0.0;
+    if (hasCutout) {
+        const CGFloat scale = kScreenWidth / width;
+        const CGFloat cutout = cutoutWidth * scale;
+        ui::setCutout(static_cast<float>((kScreenWidth - cutout) * 0.5),
+                      static_cast<float>((kScreenWidth + cutout) * 0.5),
+                      static_cast<float>(safe.top * scale), island);
+    } else {
+        ui::setCutout(0.0f, 0.0f, 0.0f, false);
+    }
+    const CGFloat top = hasCutout ? 0.0f : safe.top;
+    const CGFloat available = std::max<CGFloat>(0, height - top);
 
     // Phones fit the board to the full width; iPad and unfolded screens shrink
     // it so the control band keeps a usable height in either orientation.
@@ -98,9 +126,9 @@
         gameWidth = width;
         gameHeight = gameWidth * 700.0 / 720.0;
     }
-    gameView_.frame = CGRectMake((width - gameWidth) * 0.5, safe.top, gameWidth, gameHeight);
+    gameView_.frame = CGRectMake((width - gameWidth) * 0.5, top, gameWidth, gameHeight);
 
-    const CGFloat controlsTop = safe.top + gameHeight;
+    const CGFloat controlsTop = top + gameHeight;
     controlsView_.bottomInset = safe.bottom;
     controlsView_.frame = CGRectMake(0, controlsTop, width,
                                      std::max<CGFloat>(0, height - controlsTop));
